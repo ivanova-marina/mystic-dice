@@ -25,9 +25,22 @@ export function createD8() {
     geometry.setIndex([...Array(geometry.attributes.position.count).keys()]);
   }
 
+  const uvAttribute = new Float32Array(geometry.attributes.position.count * 2);
+  for (let i = 0; i < geometry.attributes.position.count; i++) {
+    const vertex = new THREE.Vector3(
+      geometry.attributes.position.getX(i),
+      geometry.attributes.position.getY(i),
+      geometry.attributes.position.getZ(i)
+    ).normalize();
+
+    uvAttribute[i * 2] = 0.5 + Math.atan2(vertex.z, vertex.x) / (2 * Math.PI);
+    uvAttribute[i * 2 + 1] = 0.5 - Math.asin(vertex.y) / Math.PI;
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvAttribute, 2));
+
   geometry.clearGroups();
   for (let i = 0; i < geometry.index!.count / 3; i++) {
-    geometry.addGroup(i * 3, 3, i); // Each face gets its own material
+    geometry.addGroup(i * 3, 3, i);
   }
   const die = new THREE.Mesh(geometry, materials);
 
